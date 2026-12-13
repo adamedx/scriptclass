@@ -75,8 +75,10 @@ jobs:
         run: ./build/configure-tools.ps1; ./build/build-package.ps1 -verbose
 
       - name: Publish module for local testing
-        shell: ${{ matrix.publishShell }}
-        run: ./build/configure-tools.ps1; ./build/publish-moduletodev.ps1 # Creates .devmodule directory
+        # Step-level 'shell' does not accept the matrix context, so invoke
+        # the target PowerShell executable explicitly (Windows PowerShell,
+        # as in the original Azure DevOps pipeline's pwsh: false).
+        run: ${{ matrix.publishShell }} -NoProfile -Command '. ./build/configure-tools.ps1; ./build/publish-moduletodev.ps1' # Creates .devmodule directory
 
       - name: Create test output directory
         run: . ./build/common-build-functions.ps1; psmkdir -name $env:TEST_OUTPUT_DIRECTORY
