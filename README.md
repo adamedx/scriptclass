@@ -1,7 +1,7 @@
 ScriptClass Extension for PowerShell
 ====================================
 
-[![CI](https://github.com/adamedx/scriptclass/actions/workflows/ci.yml/badge.svg)](https://github.com/adamedx/scriptclass/actions/workflows/ci.yml)
+[![Build](https://img.shields.io/github/actions/workflow/status/adamedx/scriptclass/ci.yml?branch=main&label=build)](https://github.com/adamedx/scriptclass/actions/workflows/ci.yml)
 
 The ScriptClass extension module provides code re-use and syntactic affordances for PowerShell similar to comparable dynamic languages such as Python and Ruby. The aim is to facilitate the development of PowerShell-based applications and libraries rather than just scripts or utilities that comprise the typical PowerShell use case.
 
