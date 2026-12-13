@@ -13,7 +13,6 @@ on:
 
 permissions:
   contents: read
-  checks: write
 
 env:
   TEST_OUTPUT_DIRECTORY: ./test/results
@@ -95,10 +94,26 @@ jobs:
         if: runner.os != 'Windows' # Only needed on Linux to avoid hangs
         run: ./build/Init-DirectTestRun.ps1 -verbose; Invoke-Pester -OutputFile "$($env:TEST_OUTPUT_DIRECTORY)/$($env:TEST_OUTPUT_FILE)" -OutputFormat NUnitXml
 
-      - name: Publish test results
-        uses: dorny/test-reporter@v1
+      - name: Upload test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
         with:
-          name: Pester test results (${{ matrix.name }})
+          name: test-results-${{ matrix.name }}
           path: ${{ env.TEST_OUTPUT_DIRECTORY }}/${{ env.TEST_OUTPUT_FILE }}
-          reporter: nunit
-          fail-on-error: true
+          if-no-files-found: warn
+
+      - name: Verify test results
+        # Pester 4 emits NUnit 2.5 XML, which test-reporter actions can't parse,
+        # and the Windows test step runs Pester in a child process whose exit
+        # code doesn't reflect test results. So mirror Azure DevOps'
+        # PublishTestResults/failTaskOnFailedTests by checking the XML directly.
+        if: ${{ !cancelled() }}
+        run: |
+          $results = [xml] (Get-Content "$env:TEST_OUTPUT_DIRECTORY/$env:TEST_OUTPUT_FILE")
+          $suite = $results.'test-results'
+          Write-Host "Pester results: total=$($suite.total), failures=$($suite.failures), errors=$($suite.errors), skipped=$($suite.skipped)"
+
+          if ([int]$suite.failures -gt 0 -or [int]$suite.errors -gt 0) {
+            Write-Error "Tests failed - see the uploaded test results artifact for details."
+            exit 1
+          }
