@@ -58,7 +58,10 @@ jobs:
         run: Get-Module Pester -ListAvailable
 
       - name: Install Pester test framework required version
-        run: Install-Module Pester -RequiredVersion 4.8.1 -scope currentuser -force
+        # -AllowClobber -SkipPublisherCheck are needed on Windows because the
+        # runners ship a newer signed Pester that conflicts with 4.8.1 (the
+        # build scripts use the same flags for this reason).
+        run: Install-Module Pester -RequiredVersion 4.8.1 -scope currentuser -force -AllowClobber -SkipPublisherCheck
 
       - name: Get updated Pester test framework module version
         run: Get-Module Pester -ListAvailable
